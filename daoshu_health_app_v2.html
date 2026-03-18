@@ -1,0 +1,676 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.outer { display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem 1.5rem; gap: 16px; }
+.switcher { display: inline-flex; gap: 6px; background: var(--color-background-secondary); padding: 5px 7px; border-radius: 24px; border: 0.5px solid var(--color-border-tertiary); }
+.sw-btn { font-family: 'Noto Sans TC', sans-serif; font-size: 11px; padding: 5px 13px; border-radius: 18px; border: none; background: none; color: var(--color-text-secondary); cursor: pointer; transition: all 0.18s; }
+.sw-btn.on { background: #1B5E20; color: #fff; }
+
+.phone { width: 288px; background: #F4F6F0; border-radius: 40px; border: 2px solid #d0d4c8; overflow: hidden; display: flex; flex-direction: column; font-family: 'Noto Sans TC', sans-serif; position: relative; }
+.screen { display: none; flex-direction: column; flex: 1; }
+.screen.on { display: flex; }
+
+/* STATUS BAR */
+.sb { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 4px; }
+.sb-time { font-size: 11px; font-weight: 500; color: var(--color-text-primary); }
+.sb-icons { display: flex; gap: 5px; align-items: center; }
+.sb-dot { width: 5px; height: 5px; background: var(--color-text-tertiary); border-radius: 50%; }
+
+/* BOTTOM NAV */
+.bnav { display: flex; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); padding: 8px 0 12px; }
+.nb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; border: none; background: none; font-family: 'Noto Sans TC', sans-serif; }
+.nb svg { transition: transform 0.15s; }
+.nb:active svg { transform: scale(0.88); }
+.nb-lbl { font-size: 9px; color: var(--color-text-tertiary); }
+.nb.on .nb-lbl { color: #1B5E20; font-weight: 500; }
+
+/* ── SCREEN 1: MY AREA ── */
+.s1-hero { background: linear-gradient(160deg, #1B5E20 0%, #2E7D32 55%, #388E3C 100%); padding: 16px 20px 20px; position: relative; overflow: hidden; }
+.s1-hero::before { content: ''; position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,0.06); }
+.s1-hero::after { content: ''; position: absolute; right: 10px; bottom: -40px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,0.04); }
+.s1-loc-row { display: flex; align-items: center; gap: 5px; margin-bottom: 12px; }
+.s1-loc-text { color: rgba(255,255,255,0.8); font-size: 11px; }
+.s1-loc-name { color: #fff; font-size: 13px; font-weight: 500; }
+.s1-gauge-row { display: flex; align-items: flex-end; justify-content: space-between; }
+.s1-num { color: #fff; font-size: 58px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.s1-num-unit { color: rgba(255,255,255,0.65); font-size: 13px; margin-left: 2px; font-weight: 400; }
+.s1-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.s1-badge { background: #FF6F00; color: #fff; font-size: 10px; font-weight: 500; padding: 4px 11px; border-radius: 20px; }
+.s1-update { color: rgba(255,255,255,0.5); font-size: 9px; }
+.s1-bar-wrap { margin-top: 14px; }
+.s1-bar-track { height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; }
+.s1-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #A5D6A7, #FF8F00 67%, #E53935 100%); width: 100%; }
+.s1-bar-marker { position: relative; margin-top: 3px; }
+.s1-bar-needle { position: absolute; left: 67%; transform: translateX(-50%); width: 2px; height: 8px; background: #fff; border-radius: 1px; top: -10px; }
+.s1-bar-labels { display: flex; justify-content: space-between; margin-top: 4px; }
+.s1-bar-lbl { font-size: 8px; color: rgba(255,255,255,0.55); }
+
+.s1-body { flex: 1; overflow-y: auto; padding: 12px 14px 6px; }
+.sect-hd { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+.sect-title { font-size: 10px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.4px; }
+.sect-more { font-size: 9px; color: #2E7D32; }
+
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.cat-card { background: var(--color-background-primary); border-radius: 16px; padding: 11px 12px 10px; border: 0.5px solid var(--color-border-tertiary); position: relative; overflow: hidden; }
+.cat-card-bg { position: absolute; right: -6px; top: -6px; opacity: 0.08; }
+.cat-icon-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.cat-icon { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.ci-red { background: #FFEBEE; }
+.ci-orange { background: #FFF3E0; }
+.ci-green { background: #E8F5E9; }
+.ci-blue { background: #E3F2FD; }
+.cat-name-text { font-size: 10px; color: var(--color-text-secondary); }
+.cat-level-text { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 3px; }
+.cat-spark { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
+.spark-bar { width: 4px; border-radius: 2px; background: #C8E6C9; }
+.spark-bar.hi { background: #2E7D32; }
+.cat-pct { font-size: 9px; margin-left: 4px; font-weight: 500; }
+.pct-up { color: #E53935; }
+.pct-ok { color: #2E7D32; }
+
+.alert-card { border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; border: 0.5px solid transparent; }
+.ac-orange { background: #FFF8E1; border-color: #FFE082; }
+.ac-green { background: #F1F8E9; border-color: #C5E1A5; }
+.ac-red { background: #FFF5F5; border-color: #FFCDD2; }
+.alert-top { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.alert-icon { width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ai-orange { background: #FF8F00; }
+.ai-green { background: #43A047; }
+.ai-red { background: #E53935; }
+.alert-tag { font-size: 10px; font-weight: 500; color: var(--color-text-primary); }
+.alert-date { margin-left: auto; font-size: 8px; color: var(--color-text-tertiary); }
+.alert-body { font-size: 10px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 7px; }
+.alert-source { display: flex; align-items: center; gap: 5px; }
+.source-dot { width: 14px; height: 14px; border-radius: 50%; background: #C8E6C9; display: flex; align-items: center; justify-content: center; font-size: 7px; color: #1B5E20; font-weight: 700; }
+.source-text { font-size: 8px; color: var(--color-text-tertiary); }
+
+/* ── SCREEN 2: MAP ── */
+.s2-head { padding: 12px 20px 8px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.s2-title-row { display: flex; justify-content: space-between; align-items: center; }
+.s2-title { font-size: 15px; font-weight: 500; }
+.s2-date { font-size: 9px; color: var(--color-text-tertiary); background: var(--color-background-secondary); padding: 3px 8px; border-radius: 10px; }
+.s2-sub { font-size: 10px; color: var(--color-text-secondary); margin-top: 3px; }
+.topic-scroll { display: flex; gap: 6px; padding: 8px 14px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; }
+.topic-scroll::-webkit-scrollbar { display: none; }
+.tp { font-size: 10px; padding: 5px 12px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-secondary); white-space: nowrap; cursor: pointer; font-family: 'Noto Sans TC', sans-serif; display: flex; align-items: center; gap: 5px; }
+.tp.on { background: #1B5E20; color: #fff; border-color: #1B5E20; }
+.tp-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.map-section { flex: 1; display: flex; align-items: stretch; padding: 8px 14px; gap: 10px; min-height: 0; }
+.map-svg-wrap { flex-shrink: 0; display: flex; align-items: center; }
+.map-legend { display: flex; flex-direction: column; gap: 6px; justify-content: center; padding: 4px 0; }
+.leg-row { display: flex; align-items: center; gap: 6px; }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+.leg-txt { font-size: 9px; color: var(--color-text-secondary); }
+
+.region-table { flex-shrink: 0; padding: 0 14px 10px; }
+.rt-header { display: grid; grid-template-columns: 60px 1fr 28px; gap: 6px; padding: 4px 0; margin-bottom: 2px; }
+.rt-hd { font-size: 9px; color: var(--color-text-tertiary); }
+.rt-row { display: grid; grid-template-columns: 60px 1fr 28px; gap: 6px; align-items: center; padding: 6px 0; border-top: 0.5px solid var(--color-border-tertiary); }
+.rt-name { font-size: 11px; color: var(--color-text-primary); }
+.rt-bar-bg { height: 5px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
+.rt-bar { height: 100%; border-radius: 3px; }
+.rt-val { font-size: 10px; font-weight: 500; text-align: right; }
+
+/* ── SCREEN 3: INFO ── */
+.s3-head { padding: 12px 20px 10px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.s3-filter-row { display: flex; gap: 6px; margin-top: 8px; }
+.filter-chip { font-size: 9px; padding: 4px 10px; border-radius: 12px; border: 0.5px solid var(--color-border-secondary); background: none; color: var(--color-text-secondary); cursor: pointer; font-family: 'Noto Sans TC', sans-serif; }
+.filter-chip.on { background: #E8F5E9; color: #1B5E20; border-color: #A5D6A7; }
+.s3-scroll { flex: 1; overflow-y: auto; padding: 10px 14px 8px; }
+.info-card { background: var(--color-background-primary); border-radius: 16px; padding: 13px 14px; margin-bottom: 9px; border: 0.5px solid var(--color-border-tertiary); }
+.ic-top { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.ic-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ic-meta { flex: 1; }
+.ic-tag-row { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.ic-tag { font-size: 8px; padding: 2px 7px; border-radius: 8px; font-weight: 500; }
+.tag-r { background: #FFEBEE; color: #B71C1C; }
+.tag-o { background: #FFF3E0; color: #6D3B00; }
+.tag-g { background: #E8F5E9; color: #1B5E20; }
+.tag-b { background: #E3F2FD; color: #0D47A1; }
+.ic-date { font-size: 8px; color: var(--color-text-tertiary); }
+.ic-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 5px; line-height: 1.5; }
+.ic-body { font-size: 10px; color: var(--color-text-secondary); line-height: 1.65; }
+.ic-footer { display: flex; align-items: center; gap: 7px; margin-top: 9px; padding-top: 8px; border-top: 0.5px solid var(--color-border-tertiary); }
+.pharm-av { width: 22px; height: 22px; border-radius: 50%; background: #C8E6C9; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #1B5E20; }
+.pharm-name { font-size: 9px; color: var(--color-text-secondary); }
+.ic-data-badge { margin-left: auto; font-size: 8px; padding: 2px 7px; background: var(--color-background-secondary); color: var(--color-text-tertiary); border-radius: 8px; border: 0.5px solid var(--color-border-tertiary); }
+
+/* ── SCREEN 4: SETTINGS ── */
+.s4-scroll { flex: 1; overflow-y: auto; padding: 10px 14px; }
+.profile-card { background: linear-gradient(135deg, #1B5E20, #2E7D32); border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.profile-av { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; }
+.profile-name { color: #fff; font-size: 13px; font-weight: 500; }
+.profile-sub { color: rgba(255,255,255,0.65); font-size: 10px; margin-top: 2px; }
+.profile-mode { margin-left: auto; background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); font-size: 9px; padding: 4px 9px; border-radius: 10px; }
+
+.pref-section { margin-bottom: 12px; }
+.pref-label-hd { font-size: 10px; color: var(--color-text-tertiary); margin: 0 0 6px 2px; letter-spacing: 0.3px; }
+.pref-card { background: var(--color-background-primary); border-radius: 14px; border: 0.5px solid var(--color-border-tertiary); overflow: hidden; }
+.pref-row { display: flex; align-items: center; padding: 10px 13px; gap: 10px; }
+.pref-row + .pref-row { border-top: 0.5px solid var(--color-border-tertiary); }
+.pref-row-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pri-green { background: #E8F5E9; }
+.pri-blue { background: #E3F2FD; }
+.pri-orange { background: #FFF3E0; }
+.pri-red { background: #FFEBEE; }
+.pri-gray { background: var(--color-background-secondary); }
+.pref-txt { flex: 1; }
+.pref-main { font-size: 11px; color: var(--color-text-primary); }
+.pref-hint { font-size: 9px; color: var(--color-text-tertiary); margin-top: 1px; }
+.toggle { width: 30px; height: 17px; border-radius: 9px; position: relative; flex-shrink: 0; transition: background 0.2s; }
+.tog-on { background: #2E7D32; }
+.tog-off { background: var(--color-border-secondary); }
+.toggle::after { content: ''; position: absolute; width: 13px; height: 13px; background: white; border-radius: 50%; top: 2px; transition: left 0.2s; }
+.tog-on::after { left: 15px; }
+.tog-off::after { left: 2px; }
+.pref-val-txt { font-size: 10px; color: var(--color-text-tertiary); }
+.region-tag { font-size: 8px; padding: 2px 8px; border-radius: 8px; }
+.rt-home { background: #E8F5E9; color: #1B5E20; }
+.rt-watch { background: #E3F2FD; color: #1565C0; }
+.add-btn { width: 100%; padding: 10px; background: none; border: 0.5px dashed var(--color-border-secondary); border-radius: 12px; font-size: 11px; color: #2E7D32; cursor: pointer; font-family: 'Noto Sans TC', sans-serif; margin-top: 6px; }
+</style>
+
+<div class="outer">
+  <div class="switcher">
+    <button class="sw-btn on" onclick="sw(1,this)">我的地區</button>
+    <button class="sw-btn" onclick="sw(2,this)">全台地圖</button>
+    <button class="sw-btn" onclick="sw(3,this)">健康情報</button>
+    <button class="sw-btn" onclick="sw(4,this)">設定</button>
+  </div>
+
+  <div class="phone">
+    <!-- STATUS BAR -->
+    <div class="sb">
+      <span class="sb-time">9:41</span>
+      <div class="sb-icons">
+        <svg width="12" height="9" viewBox="0 0 12 9"><rect x="0" y="5" width="2" height="4" fill="var(--color-text-tertiary)" rx="0.5"/><rect x="3" y="3" width="2" height="6" fill="var(--color-text-tertiary)" rx="0.5"/><rect x="6" y="1" width="2" height="8" fill="var(--color-text-tertiary)" rx="0.5"/><rect x="9" y="0" width="2" height="9" fill="var(--color-border-secondary)" rx="0.5"/></svg>
+        <svg width="13" height="9" viewBox="0 0 13 9"><rect x="0" y="0" width="11" height="7" rx="1.5" fill="none" stroke="var(--color-text-tertiary)" stroke-width="1"/><rect x="11.5" y="2" width="1.5" height="3" rx="0.75" fill="var(--color-text-tertiary)"/><rect x="1" y="1" width="7" height="5" rx="0.5" fill="var(--color-text-tertiary)"/></svg>
+      </div>
+    </div>
+
+    <!-- SCREEN 1 -->
+    <div class="screen on" id="sc1">
+      <div class="s1-hero">
+        <div class="s1-loc-row">
+          <svg width="9" height="11" viewBox="0 0 9 11" fill="none"><path d="M4.5 0C2.01 0 0 2.01 0 4.5c0 3.375 4.5 6.3 4.5 6.3S9 7.875 9 4.5C9 2.01 6.99 0 4.5 0zm0 5.85c-.75 0-1.35-.6-1.35-1.35S3.75 3.15 4.5 3.15s1.35.6 1.35 1.35-.6 1.35-1.35 1.35z" fill="rgba(255,255,255,0.65)"/></svg>
+          <span class="s1-loc-text">台中市</span>
+          <span class="s1-loc-name">西區</span>
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M3 4l2 2 2-2" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <div class="s1-gauge-row">
+          <div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.65);margin-bottom:2px;">今日社區健康指數</div>
+            <div style="display:flex;align-items:flex-end;gap:0;">
+              <span class="s1-num">67</span>
+              <span class="s1-num-unit">/100</span>
+            </div>
+            <div style="font-size:9px;color:rgba(255,255,255,0.55);margin-top:3px;">較昨日 ▲8 · 趨勢持續上升</div>
+          </div>
+          <div class="s1-right">
+            <div class="s1-badge">中度注意</div>
+            <svg width="64" height="64" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+              <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="5" stroke-dasharray="109 55" stroke-dashoffset="41" stroke-linecap="round"/>
+              <path d="M32 20 L35 29 L44 29 L37 35 L40 44 L32 38 L24 44 L27 35 L20 29 L29 29 Z" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+            </svg>
+            <div class="s1-update">更新 08:30</div>
+          </div>
+        </div>
+        <div class="s1-bar-wrap">
+          <div style="position:relative;">
+            <div style="position:absolute;left:67%;top:-6px;transform:translateX(-50%);">
+              <svg width="8" height="8" viewBox="0 0 8 8"><polygon points="4,0 8,8 0,8" fill="white"/></svg>
+            </div>
+          </div>
+          <div class="s1-bar-track" style="margin-top:6px;">
+            <div class="s1-bar-fill"></div>
+          </div>
+          <div class="s1-bar-labels">
+            <span class="s1-bar-lbl">平穩</span>
+            <span class="s1-bar-lbl">中度</span>
+            <span class="s1-bar-lbl">高度預警</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s1-body">
+        <div class="sect-hd"><span class="sect-title">本週健康趨勢</span><span class="sect-more">查看全部</span></div>
+        <div class="cat-grid">
+          <div class="cat-card">
+            <div class="cat-icon-row">
+              <div class="cat-icon ci-red">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1C5 1 3 3 3 5c0 1.2.5 2 1 2.5V10h6V7.5C10.5 7 11 6.2 11 5c0-2-2-4-4-4z" fill="#E53935"/><rect x="5" y="10" width="4" height="1.5" rx="0.5" fill="#E53935"/><rect x="5.5" y="11.5" width="3" height="1" rx="0.5" fill="#E53935"/></svg>
+              </div>
+              <span class="cat-name-text">流感防護</span>
+            </div>
+            <div class="cat-level-text">高度預警</div>
+            <div style="display:flex;align-items:center;gap:2px;">
+              <div class="cat-spark">
+                <div class="spark-bar" style="height:6px;"></div>
+                <div class="spark-bar" style="height:9px;"></div>
+                <div class="spark-bar" style="height:8px;"></div>
+                <div class="spark-bar hi" style="height:13px;background:#E53935;"></div>
+                <div class="spark-bar hi" style="height:15px;background:#E53935;"></div>
+                <div class="spark-bar hi" style="height:18px;background:#E53935;"></div>
+              </div>
+              <span class="cat-pct pct-up">+43%</span>
+            </div>
+          </div>
+          <div class="cat-card">
+            <div class="cat-icon-row">
+              <div class="cat-icon ci-orange">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="3" fill="#FB8C00"/><path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M3.1 3.1l1.05 1.05M9.85 9.85l1.05 1.05M3.1 10.9l1.05-1.05M9.85 4.15l1.05-1.05" stroke="#FB8C00" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </div>
+              <span class="cat-name-text">過敏症狀</span>
+            </div>
+            <div class="cat-level-text">上升中</div>
+            <div style="display:flex;align-items:center;gap:2px;">
+              <div class="cat-spark">
+                <div class="spark-bar" style="height:8px;"></div>
+                <div class="spark-bar" style="height:8px;"></div>
+                <div class="spark-bar" style="height:10px;"></div>
+                <div class="spark-bar hi" style="height:12px;background:#FB8C00;"></div>
+                <div class="spark-bar hi" style="height:14px;background:#FB8C00;"></div>
+                <div class="spark-bar hi" style="height:16px;background:#FB8C00;"></div>
+              </div>
+              <span class="cat-pct" style="color:#FB8C00;">+21%</span>
+            </div>
+          </div>
+          <div class="cat-card">
+            <div class="cat-icon-row">
+              <div class="cat-icon ci-green">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="4" width="10" height="7" rx="1.5" fill="#43A047"/><rect x="5" y="2" width="4" height="3" rx="1" fill="#43A047"/><line x1="5" y1="7" x2="9" y2="7" stroke="white" stroke-width="1" stroke-linecap="round"/><line x1="5" y1="9" x2="8" y2="9" stroke="white" stroke-width="1" stroke-linecap="round"/></svg>
+              </div>
+              <span class="cat-name-text">腸胃不適</span>
+            </div>
+            <div class="cat-level-text">平穩</div>
+            <div style="display:flex;align-items:center;gap:2px;">
+              <div class="cat-spark">
+                <div class="spark-bar hi" style="height:11px;background:#43A047;"></div>
+                <div class="spark-bar hi" style="height:10px;background:#43A047;"></div>
+                <div class="spark-bar hi" style="height:12px;background:#43A047;"></div>
+                <div class="spark-bar hi" style="height:10px;background:#43A047;"></div>
+                <div class="spark-bar hi" style="height:11px;background:#43A047;"></div>
+                <div class="spark-bar hi" style="height:10px;background:#43A047;"></div>
+              </div>
+              <span class="cat-pct pct-ok">+2%</span>
+            </div>
+          </div>
+          <div class="cat-card">
+            <div class="cat-icon-row">
+              <div class="cat-icon ci-blue">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2C4.8 2 3 3.8 3 6c0 1.6 1 3 2.5 3.6V11h3V9.6C9.9 9 11 7.6 11 6c0-2.2-1.8-4-4-4z" fill="#1E88E5"/><rect x="4.5" y="11" width="5" height="1.2" rx="0.6" fill="#1E88E5"/></svg>
+              </div>
+              <span class="cat-name-text">睡眠調理</span>
+            </div>
+            <div class="cat-level-text">輕度上升</div>
+            <div style="display:flex;align-items:center;gap:2px;">
+              <div class="cat-spark">
+                <div class="spark-bar" style="height:7px;"></div>
+                <div class="spark-bar" style="height:9px;"></div>
+                <div class="spark-bar hi" style="height:11px;background:#1E88E5;"></div>
+                <div class="spark-bar hi" style="height:12px;background:#1E88E5;"></div>
+                <div class="spark-bar hi" style="height:14px;background:#1E88E5;"></div>
+                <div class="spark-bar hi" style="height:15px;background:#1E88E5;"></div>
+              </div>
+              <span class="cat-pct" style="color:#1E88E5;">+18%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sect-hd"><span class="sect-title">最新衛教提醒</span></div>
+
+        <div class="alert-card ac-red">
+          <div class="alert-top">
+            <div class="alert-icon ai-red">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1L1 11h11L6.5 1z" fill="none" stroke="white" stroke-width="1.2" stroke-linejoin="round"/><line x1="6.5" y1="5" x2="6.5" y2="8" stroke="white" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="9.5" r="0.6" fill="white"/></svg>
+            </div>
+            <span class="alert-tag">流感預警</span>
+            <span class="alert-date">今天</span>
+          </div>
+          <div class="alert-body">台中地區本週流感相關詢問量明顯增加，外出建議配戴口罩，注意手部清潔與室內通風。</div>
+          <div class="alert-source">
+            <div class="source-dot">陳</div>
+            <span class="source-text">陳藥師審核 · 台中 23 家門市數據</span>
+          </div>
+        </div>
+
+        <div class="alert-card ac-orange">
+          <div class="alert-top">
+            <div class="alert-icon ai-orange">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1C4.8 1 3.5 2.5 3.5 4.5c0 1.5 1 3 2 3.5l-.3 2h2.6l-.3-2c1-.5 2-2 2-3.5C9.5 2.5 8.2 1 6.5 1z" fill="white"/><rect x="4.5" y="10" width="4" height="1.2" rx="0.6" fill="white"/></svg>
+            </div>
+            <span class="alert-tag">換季提醒</span>
+            <span class="alert-date">昨天</span>
+          </div>
+          <div class="alert-body">日夜溫差大，過敏體質民眾建議提早備妥抗組織胺，留意室內塵蟎清潔。</div>
+          <div class="alert-source">
+            <div class="source-dot" style="background:#FFE082;color:#5D3B00;">林</div>
+            <span class="source-text">林藥師審核 · 近 14 日過敏趨勢</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2 -->
+    <div class="screen" id="sc2">
+      <div class="s2-head">
+        <div class="s2-title-row">
+          <span class="s2-title">全台健康地圖</span>
+          <span class="s2-date">2025 年 3 月 18 日</span>
+        </div>
+        <div class="s2-sub">各地區健康需求強度 · 本週累計</div>
+      </div>
+      <div class="topic-scroll">
+        <div class="tp on"><div class="tp-dot" style="background:#E53935;"></div>流感防護</div>
+        <div class="tp"><div class="tp-dot" style="background:#FB8C00;"></div>過敏</div>
+        <div class="tp"><div class="tp-dot" style="background:#43A047;"></div>腸胃</div>
+        <div class="tp"><div class="tp-dot" style="background:#1E88E5;"></div>睡眠</div>
+        <div class="tp"><div class="tp-dot" style="background:#8E24AA;"></div>慢性病</div>
+      </div>
+      <div class="map-section">
+        <div class="map-svg-wrap">
+          <svg width="120" height="190" viewBox="0 0 120 190">
+            <defs>
+              <radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#E53935" stop-opacity="0.7"/><stop offset="100%" stop-color="#E53935" stop-opacity="0"/></radialGradient>
+              <radialGradient id="g2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FB8C00" stop-opacity="0.65"/><stop offset="100%" stop-color="#FB8C00" stop-opacity="0"/></radialGradient>
+              <radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FB8C00" stop-opacity="0.5"/><stop offset="100%" stop-color="#FB8C00" stop-opacity="0"/></radialGradient>
+              <radialGradient id="g4" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#43A047" stop-opacity="0.5"/><stop offset="100%" stop-color="#43A047" stop-opacity="0"/></radialGradient>
+            </defs>
+            <!-- Taiwan outline -->
+            <path d="M60,6 L72,17 L79,34 L84,55 L86,75 L82,100 L76,124 L68,148 L62,168 L57,178 L52,168 L46,148 L38,124 L32,100 L28,75 L30,55 L35,34 L42,17 Z" fill="#E8F5E9" stroke="#A5D6A7" stroke-width="1.2"/>
+            <!-- Heat blobs -->
+            <ellipse cx="60" cy="28" rx="22" ry="16" fill="url(#g1)"/>
+            <ellipse cx="62" cy="72" rx="18" ry="14" fill="url(#g2)"/>
+            <ellipse cx="59" cy="110" rx="16" ry="13" fill="url(#g3)"/>
+            <ellipse cx="58" cy="145" rx="14" ry="12" fill="url(#g4)"/>
+            <!-- Region dots -->
+            <circle cx="60" cy="28" r="5" fill="#E53935"/>
+            <circle cx="62" cy="72" r="4.5" fill="#FB8C00"/>
+            <circle cx="59" cy="110" r="4" fill="#FB8C00" opacity="0.9"/>
+            <circle cx="58" cy="145" r="4" fill="#43A047"/>
+            <circle cx="82" cy="85" r="3.5" fill="#43A047" opacity="0.8"/>
+            <!-- Labels -->
+            <text x="60" y="24" text-anchor="middle" font-size="7" font-family="Noto Sans TC" fill="#7B1515" font-weight="500">北北基</text>
+            <text x="62" y="69" text-anchor="middle" font-size="7" font-family="Noto Sans TC" fill="#4A1F00" font-weight="500">中彰投</text>
+            <text x="59" y="107" text-anchor="middle" font-size="7" font-family="Noto Sans TC" fill="#4A1F00" font-weight="500">雲嘉南</text>
+            <text x="58" y="142" text-anchor="middle" font-size="7" font-family="Noto Sans TC" fill="#1B5E20" font-weight="500">高屏</text>
+            <text x="84" y="88" font-size="6.5" font-family="Noto Sans TC" fill="#2E7D32">宜花東</text>
+          </svg>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:8px; padding: 0 4px;">
+          <div class="map-legend">
+            <div class="leg-row"><div class="leg-dot" style="background:#E53935;"></div><span class="leg-txt">高度預警</span></div>
+            <div class="leg-row"><div class="leg-dot" style="background:#FB8C00;"></div><span class="leg-txt">上升中</span></div>
+            <div class="leg-row"><div class="leg-dot" style="background:#43A047;"></div><span class="leg-txt">平穩</span></div>
+          </div>
+          <div style="margin-top:8px; background:var(--color-background-primary); border-radius:12px; padding:8px 10px; border:0.5px solid var(--color-border-tertiary);">
+            <div style="font-size:9px;color:var(--color-text-tertiary);margin-bottom:4px;">你的所在地</div>
+            <div style="font-size:11px;font-weight:500;color:var(--color-text-primary);">台中 西區</div>
+            <div style="display:flex;align-items:center;gap:5px;margin-top:4px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:#FB8C00;"></div>
+              <span style="font-size:10px;color:#E65100;font-weight:500;">上升中 · 67</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="region-table">
+        <div class="rt-header">
+          <span class="rt-hd">地區</span>
+          <span class="rt-hd">趨勢強度</span>
+          <span class="rt-hd" style="text-align:right;">指數</span>
+        </div>
+        <div class="rt-row">
+          <span class="rt-name">北北基桃</span>
+          <div class="rt-bar-bg"><div class="rt-bar" style="width:82%;background:#E53935;"></div></div>
+          <span class="rt-val" style="color:#C62828;">82</span>
+        </div>
+        <div class="rt-row">
+          <span class="rt-name">中彰投</span>
+          <div class="rt-bar-bg"><div class="rt-bar" style="width:67%;background:#FB8C00;"></div></div>
+          <span class="rt-val" style="color:#E65100;">67</span>
+        </div>
+        <div class="rt-row">
+          <span class="rt-name">雲嘉南</span>
+          <div class="rt-bar-bg"><div class="rt-bar" style="width:55%;background:#FB8C00;"></div></div>
+          <span class="rt-val" style="color:#E65100;">55</span>
+        </div>
+        <div class="rt-row">
+          <span class="rt-name">高屏</span>
+          <div class="rt-bar-bg"><div class="rt-bar" style="width:34%;background:#43A047;"></div></div>
+          <span class="rt-val" style="color:#2E7D32;">34</span>
+        </div>
+        <div class="rt-row">
+          <span class="rt-name">宜花東</span>
+          <div class="rt-bar-bg"><div class="rt-bar" style="width:27%;background:#43A047;"></div></div>
+          <span class="rt-val" style="color:#2E7D32;">27</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3 -->
+    <div class="screen" id="sc3">
+      <div class="s3-head">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:15px;font-weight:500;">健康情報</div>
+          <div style="font-size:9px;background:#E8F5E9;color:#1B5E20;padding:3px 9px;border-radius:10px;">藥師審核</div>
+        </div>
+        <div class="s3-filter-row">
+          <button class="filter-chip on">全部</button>
+          <button class="filter-chip">預警</button>
+          <button class="filter-chip">衛教</button>
+          <button class="filter-chip">我的地區</button>
+        </div>
+      </div>
+      <div class="s3-scroll">
+        <div class="info-card">
+          <div class="ic-top">
+            <div class="ic-icon" style="background:#FFEBEE;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2C5.8 2 4 4 4 6.5c0 1.8 1 3.2 2.4 4V12h3.2v-1.5C11 9.7 12 8.3 12 6.5 12 4 10.2 2 8 2z" fill="#E53935"/><rect x="5.5" y="12" width="5" height="1.4" rx="0.7" fill="#E53935"/><rect x="6" y="13.4" width="4" height="1.2" rx="0.6" fill="#E53935"/></svg>
+            </div>
+            <div class="ic-meta">
+              <div class="ic-tag-row">
+                <span class="ic-tag tag-r">流感預警</span>
+                <span class="ic-date">今天 · 全台</span>
+              </div>
+            </div>
+          </div>
+          <div class="ic-title">北部流感詢問量創三個月新高</div>
+          <div class="ic-body">依據 47 家北部門市本週銷售與諮詢趨勢，流感防護需求較上週上升 43%。幼兒與長者尤需提高警覺，建議提前備妥退燒藥與快篩試劑。</div>
+          <div class="ic-footer">
+            <div class="pharm-av">陳</div>
+            <span class="pharm-name">陳藥師 · 台北藥局群</span>
+            <span class="ic-data-badge">47 家門市數據</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="ic-top">
+            <div class="ic-icon" style="background:#FFF3E0;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3.5" fill="#FB8C00"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.6 3.6l1.27 1.27M11.13 11.13l1.27 1.27M3.6 12.4l1.27-1.27M11.13 4.87l1.27-1.27" stroke="#FB8C00" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="ic-meta">
+              <div class="ic-tag-row">
+                <span class="ic-tag tag-o">換季提醒</span>
+                <span class="ic-date">昨天 · 全台</span>
+              </div>
+            </div>
+          </div>
+          <div class="ic-title">三月換季過敏高峰較去年提前兩週</div>
+          <div class="ic-body">全台過敏藥品詢問量已較去年同期提早兩週開始上升。有過敏病史的民眾建議提前諮詢藥師，討論預防性用藥策略，並注意室內空氣品質。</div>
+          <div class="ic-footer">
+            <div class="pharm-av" style="background:#FFE082;color:#5D3B00;">林</div>
+            <span class="pharm-name">林藥師 · 台中藥局群</span>
+            <span class="ic-data-badge">全台比對</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="ic-top">
+            <div class="ic-icon" style="background:#E3F2FD;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C5.5 3 3.5 5 3.5 7.5c0 2 1.3 3.7 3 4.3V13h3v-1.2c1.7-.6 3-2.3 3-4.3C12.5 5 10.5 3 8 3z" fill="#1E88E5"/><rect x="5.5" y="13" width="5" height="1.5" rx="0.75" fill="#1E88E5"/></svg>
+            </div>
+            <div class="ic-meta">
+              <div class="ic-tag-row">
+                <span class="ic-tag tag-b">睡眠健康</span>
+                <span class="ic-date">3 天前 · 全台</span>
+              </div>
+            </div>
+          </div>
+          <div class="ic-title">30-50 歲上班族睡眠困擾連兩週攀升</div>
+          <div class="ic-body">鎂與 GABA 補充品需求連續兩週上升，主要集中於 30-50 歲族群。藥師建議評估日常壓力來源，睡前一小時避免使用 3C 產品。</div>
+          <div class="ic-footer">
+            <div class="pharm-av" style="background:#BBDEFB;color:#0D47A1;">王</div>
+            <span class="pharm-name">王藥師 · 全台藥師團隊</span>
+            <span class="ic-data-badge">全台數據</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4 -->
+    <div class="screen" id="sc4">
+      <div class="s4-scroll">
+        <div class="profile-card">
+          <div class="profile-av">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="8" r="4" fill="rgba(255,255,255,0.9)"/><path d="M3 20c0-4 3.6-7 8-7s8 3 8 7" stroke="rgba(255,255,255,0.9)" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <div class="profile-name">訪客使用者</div>
+            <div class="profile-sub">追蹤 3 個地區 · 2 個主題</div>
+          </div>
+          <div class="profile-mode">純觀看模式</div>
+        </div>
+
+        <div class="pref-section">
+          <div class="pref-label-hd">追蹤地區</div>
+          <div class="pref-card">
+            <div class="pref-row">
+              <div class="pref-row-icon pri-green">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1C4.3 1 2.5 2.8 2.5 5c0 3 4 7 4 7s4-4 4-7C10.5 2.8 8.7 1 6.5 1zm0 5.3c-.7 0-1.3-.6-1.3-1.3s.6-1.3 1.3-1.3 1.3.6 1.3 1.3-.6 1.3-1.3 1.3z" fill="#2E7D32"/></svg>
+              </div>
+              <div class="pref-txt"><div class="pref-main">台中市 西區</div></div>
+              <span class="region-tag rt-home">主要地區</span>
+            </div>
+            <div class="pref-row">
+              <div class="pref-row-icon pri-blue">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1C4.3 1 2.5 2.8 2.5 5c0 3 4 7 4 7s4-4 4-7C10.5 2.8 8.7 1 6.5 1zm0 5.3c-.7 0-1.3-.6-1.3-1.3s.6-1.3 1.3-1.3 1.3.6 1.3 1.3-.6 1.3-1.3 1.3z" fill="#1565C0"/></svg>
+              </div>
+              <div class="pref-txt"><div class="pref-main">台北市 信義區</div></div>
+              <span class="region-tag rt-watch">追蹤中</span>
+            </div>
+            <div class="pref-row">
+              <div class="pref-row-icon pri-blue">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1C4.3 1 2.5 2.8 2.5 5c0 3 4 7 4 7s4-4 4-7C10.5 2.8 8.7 1 6.5 1zm0 5.3c-.7 0-1.3-.6-1.3-1.3s.6-1.3 1.3-1.3 1.3.6 1.3 1.3-.6 1.3-1.3 1.3z" fill="#1565C0"/></svg>
+              </div>
+              <div class="pref-txt"><div class="pref-main">高雄市 左營區</div></div>
+              <span class="region-tag rt-watch">追蹤中</span>
+            </div>
+          </div>
+          <button class="add-btn">+ 新增追蹤地區</button>
+        </div>
+
+        <div class="pref-section">
+          <div class="pref-label-hd">通知設定</div>
+          <div class="pref-card">
+            <div class="pref-row">
+              <div class="pref-row-icon pri-red">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1L1.5 10h10L6.5 1z" fill="none" stroke="#E53935" stroke-width="1.2" stroke-linejoin="round"/><line x1="6.5" y1="5" x2="6.5" y2="7.5" stroke="#E53935" stroke-width="1" stroke-linecap="round"/><circle cx="6.5" cy="9" r="0.5" fill="#E53935"/></svg>
+              </div>
+              <div class="pref-txt"><div class="pref-main">高度預警通知</div><div class="pref-hint">指數超過 75 即通知</div></div>
+              <div class="toggle tog-on"></div>
+            </div>
+            <div class="pref-row">
+              <div class="pref-row-icon pri-green">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1.5" y="2" width="10" height="9" rx="1.5" fill="none" stroke="#2E7D32" stroke-width="1"/><line x1="4" y1="5.5" x2="9" y2="5.5" stroke="#2E7D32" stroke-width="1" stroke-linecap="round"/><line x1="4" y1="7.5" x2="7.5" y2="7.5" stroke="#2E7D32" stroke-width="1" stroke-linecap="round"/></svg>
+              </div>
+              <div class="pref-txt"><div class="pref-main">每週健康摘要</div><div class="pref-hint">每週一早上推送</div></div>
+              <div class="toggle tog-on"></div>
+            </div>
+            <div class="pref-row">
+              <div class="pref-row-icon pri-gray">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1.5" y="3.5" width="10" height="7" rx="1.2" fill="none" stroke="var(--color-text-tertiary)" stroke-width="1"/><path d="M4 3.5V2.5a1 1 0 012 0v1M7 3.5V2.5a1 1 0 012 0v1" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-linecap="round"/></svg>
+              </div>
+              <div class="pref-txt"><div class="pref-main">商品推薦通知</div><div class="pref-hint">預設關閉</div></div>
+              <div class="toggle tog-off"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pref-section">
+          <div class="pref-label-hd">關注健康主題</div>
+          <div class="pref-card">
+            <div class="pref-row">
+              <div class="pref-row-icon pri-red"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1C4.5 1 3 3 3 5c0 1.2.5 2 1 2.5V9h5V7.5C9.5 7 10 6.2 10 5c0-2-1.5-4-3.5-4z" fill="#E53935"/><rect x="4" y="9" width="5" height="1.2" rx="0.6" fill="#E53935"/></svg></div>
+              <div class="pref-txt"><div class="pref-main">流感與呼吸道</div></div>
+              <div class="toggle tog-on"></div>
+            </div>
+            <div class="pref-row">
+              <div class="pref-row-icon pri-orange"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="2.5" fill="#FB8C00"/><path d="M6.5 1.5v1M6.5 10v1M1.5 6.5h1M10 6.5h1M3.1 3.1l.7.7M9.2 9.2l.7.7M3.1 9.9l.7-.7M9.2 3.8l.7-.7" stroke="#FB8C00" stroke-width="1" stroke-linecap="round"/></svg></div>
+              <div class="pref-txt"><div class="pref-main">過敏與皮膚</div></div>
+              <div class="toggle tog-on"></div>
+            </div>
+            <div class="pref-row">
+              <div class="pref-row-icon pri-gray"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 2a4 4 0 100 8 4 4 0 000-8z" fill="none" stroke="var(--color-text-tertiary)" stroke-width="1"/><path d="M4.5 6.5l1.5 1.5 3-3" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="pref-txt"><div class="pref-main">長者慢性病</div></div>
+              <div class="toggle tog-off"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pref-section">
+          <div class="pref-label-hd">隱私與資料</div>
+          <div class="pref-card">
+            <div class="pref-row">
+              <div class="pref-row-icon pri-green"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1L2 3.5V7c0 2.8 2 4.5 4.5 5 2.5-.5 4.5-2.2 4.5-5V3.5L6.5 1z" fill="none" stroke="#2E7D32" stroke-width="1" stroke-linejoin="round"/><path d="M4.5 6.5l1.5 1.5 2.5-2.5" stroke="#2E7D32" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="pref-txt"><div class="pref-main">純觀看模式</div><div class="pref-hint">不登入、不儲存個資</div></div>
+              <span class="pref-val-txt" style="color:#2E7D32;font-size:10px;">已啟用</span>
+            </div>
+            <div class="pref-row">
+              <div class="pref-row-icon pri-gray"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="2" y="2" width="9" height="9" rx="1.2" fill="none" stroke="var(--color-text-tertiary)" stroke-width="1"/><line x1="4.5" y1="5" x2="8.5" y2="5" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-linecap="round"/><line x1="4.5" y1="7" x2="7" y2="7" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-linecap="round"/></svg></div>
+              <div class="pref-txt"><div class="pref-main">資料使用說明</div></div>
+              <span class="pref-val-txt" style="color:#2E7D32;">查看</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bnav">
+      <button class="nb on" id="nb1" onclick="sw(1,null)">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#1B5E20" stroke-width="1.5"/><circle cx="10" cy="10" r="3" fill="#1B5E20"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2" stroke="#1B5E20" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span class="nb-lbl">我的地區</span>
+      </button>
+      <button class="nb" id="nb2" onclick="sw(2,null)">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="var(--color-text-tertiary)" stroke-width="1.3" fill="none"/><path d="M7 4v12M13 4v12M2 10h16" stroke="var(--color-text-tertiary)" stroke-width="1" opacity="0.5"/></svg>
+        <span class="nb-lbl">全台地圖</span>
+      </button>
+      <button class="nb" id="nb3" onclick="sw(3,null)">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 4h12a1 1 0 011 1v8a1 1 0 01-1 1H9l-4 3v-3H4a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="var(--color-text-tertiary)" stroke-width="1.3" fill="none"/><line x1="7" y1="8" x2="13" y2="8" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-linecap="round"/><line x1="7" y1="11" x2="11" y2="11" stroke="var(--color-text-tertiary)" stroke-width="1" stroke-linecap="round"/></svg>
+        <span class="nb-lbl">健康情報</span>
+      </button>
+      <button class="nb" id="nb4" onclick="sw(4,null)">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3" stroke="var(--color-text-tertiary)" stroke-width="1.3" fill="none"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="var(--color-text-tertiary)" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+        <span class="nb-lbl">設定</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function sw(n, btnEl) {
+  for(let i=1;i<=4;i++){
+    document.getElementById('sc'+i).classList.remove('on');
+    document.getElementById('nb'+i).classList.remove('on');
+    document.querySelectorAll('.sw-btn')[i-1].classList.remove('on');
+  }
+  document.getElementById('sc'+n).classList.add('on');
+  document.getElementById('nb'+n).classList.add('on');
+  document.querySelectorAll('.sw-btn')[n-1].classList.add('on');
+}
+</script>
